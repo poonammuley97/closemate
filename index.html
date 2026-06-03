@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloseMate — Month-End Close Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e8e6e0;
+    --border-strong: #d0cec7;
+    --text: #1a1917;
+    --text-2: #6b6860;
+    --text-3: #9b9890;
+    --green: #1D9E75;
+    --green-bg: #e8f7f1;
+    --green-text: #0a5c43;
+    --amber-bg: #fef3e2;
+    --amber-text: #7a4a0a;
+    --red-bg: #fdecea;
+    --red-text: #8b1a1a;
+    --blue-bg: #eef4fd;
+    --blue-text: #1a4a8a;
+    --gray-bg: #f0efe9;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .app { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--green); display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-name { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .brand-tagline { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .month-pill { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+  .btn { font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; transition: all 0.15s; font-family: var(--font); }
+  .btn:hover { background: var(--gray-bg); border-color: var(--border-strong); color: var(--text); }
+  .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-primary:hover { background: #178a65; border-color: #178a65; color: #fff; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .metric-val { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); line-height: 1; }
+  .metric-lbl { font-size: 11px; color: var(--text-2); margin-top: 4px; }
+  .metric-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .metric-fill { height: 3px; background: var(--green); border-radius: 2px; transition: width 0.5s; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 12px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
+  .card-title svg { width: 15px; height: 15px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tab-row { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; cursor: pointer; border: 1px solid transparent; color: var(--text-2); background: transparent; font-family: var(--font); transition: all 0.12s; }
+  .tab:hover { background: var(--gray-bg); }
+  .tab.active { background: var(--green-bg); border-color: #b6e4d4; color: var(--green-text); }
+  .filter-row { display: flex; gap: 4px; }
+
+  .task-list { }
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .task-row:last-child { border-bottom: none; }
+  .check { width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid var(--border-strong); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .check:hover { border-color: var(--green); }
+  .check.done { background: var(--green); border-color: var(--green); }
+  .check.done::after { content: ''; display: block; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translateY(-1px); }
+  .task-text { flex: 1; font-size: 13px; color: var(--text); }
+  .task-text.done { text-decoration: line-through; color: var(--text-3); }
+  .task-owner { font-size: 11px; color: var(--text-2); min-width: 52px; text-align: right; font-family: var(--mono); }
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+  .b-done { background: var(--green-bg); color: var(--green-text); }
+  .b-progress { background: var(--amber-bg); color: var(--amber-text); }
+  .b-blocked { background: var(--red-bg); color: var(--red-text); }
+  .b-pending { background: var(--gray-bg); color: var(--text-2); }
+
+  .recon-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { font-size: 11px; font-weight: 500; color: var(--text-2); text-align: left; padding: 0 10px 10px 0; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+  td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .var-ok { color: var(--green-text); font-weight: 600; font-family: var(--mono); }
+  .var-warn { color: var(--amber-text); font-weight: 600; font-family: var(--mono); }
+  .var-bad { color: var(--red-text); font-weight: 600; font-family: var(--mono); }
+  .var-num { font-family: var(--mono); }
+
+  .issue-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .issue-row:last-child { border-bottom: none; }
+  .issue-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; margin-top: 1px; }
+  .ib-open { background: var(--red-bg); color: var(--red-text); }
+  .ib-watch { background: var(--amber-bg); color: var(--amber-text); }
+  .ib-resolved { background: var(--green-bg); color: var(--green-text); }
+  .issue-body { flex: 1; }
+  .issue-desc { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .issue-meta { font-size: 11px; color: var(--text-2); margin-top: 4px; font-family: var(--mono); }
+
+  .footer-bar { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .footer-text { font-size: 11px; color: var(--text-3); }
+  .footer-link { font-size: 11px; color: var(--green); text-decoration: none; font-weight: 500; }
+
+  @media (max-width: 600px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .task-owner, .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">CloseMate</div>
+        <div class="brand-tagline">Month-end close tracker</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="month-pill">May 2026</span>
+      <button class="btn">Export report</button>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h6M9 16h4"/></svg>
+        Close checklist
+      </span>
+      <div class="filter-row">
+        <button class="btn" id="f-all" onclick="setFilter('all')">All</button>
+        <button class="btn" id="f-pending" onclick="setFilter('pending')">Pending</button>
+        <button class="btn" id="f-blocked" onclick="setFilter('blocked')">Blocked</button>
+      </div>
+    </div>
+    <div class="tab-row" id="tabs"></div>
+    <div id="tasks"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Reconciliation tracker
+      </span>
+      <span id="recon-summary" style="font-size:11px;color:var(--text-2);"></span>
+    </div>
+    <div class="recon-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:34%">Account</th>
+          <th style="width:18%">System balance</th>
+          <th style="width:18%">Book balance</th>
+          <th style="width:14%">Variance</th>
+          <th style="width:16%">Status</th>
+        </tr></thead>
+        <tbody id="recon"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Issues log
+      </span>
+      <span id="issue-count" style="font-size:11px;color:var(--text-2);"></span>
+    </div>
+    <div id="issues"></div>
+  </div>
+
+  <div class="footer-bar">
+    <span class="footer-text">Built with CloseMate · Finance ops, simplified</span>
+    <span class="footer-text">Portfolio project — Finance Operations PM</span>
+  </div>
+</div>
+
+<script>
+const CATS = ['AR','AP','Bank','Payroll','Ledger'];
+const tasks = [
+  {id:1,cat:'AR',text:'Send outstanding invoice reminders',owner:'Priya',status:'done'},
+  {id:2,cat:'AR',text:'Reconcile AR ledger vs ERP',owner:'Priya',status:'done'},
+  {id:3,cat:'AR',text:'Write off bad debts (>180 days)',owner:'Priya',status:'progress'},
+  {id:4,cat:'AR',text:'Confirm advance receipts',owner:'Priya',status:'pending'},
+  {id:5,cat:'AP',text:'Match vendor invoices to POs',owner:'Rajan',status:'done'},
+  {id:6,cat:'AP',text:'Process pending supplier payments',owner:'Rajan',status:'progress'},
+  {id:7,cat:'AP',text:'Reconcile AP ledger vs vendor SOAs',owner:'Rajan',status:'blocked'},
+  {id:8,cat:'AP',text:'Accrue unbilled vendor expenses',owner:'Rajan',status:'pending'},
+  {id:9,cat:'Bank',text:'Bank reconciliation — HDFC current',owner:'Meena',status:'done'},
+  {id:10,cat:'Bank',text:'Bank reconciliation — ICICI OD',owner:'Meena',status:'done'},
+  {id:11,cat:'Bank',text:'Clear all outstanding cheques',owner:'Meena',status:'progress'},
+  {id:12,cat:'Bank',text:'Reconcile petty cash',owner:'Meena',status:'pending'},
+  {id:13,cat:'Payroll',text:'Verify payroll register vs salary sheet',owner:'HR',status:'done'},
+  {id:14,cat:'Payroll',text:'Post payroll journal entries',owner:'Meena',status:'done'},
+  {id:15,cat:'Payroll',text:'Reconcile PF/ESI payables',owner:'Meena',status:'progress'},
+  {id:16,cat:'Payroll',text:'Confirm TDS deductions',owner:'Meena',status:'pending'},
+  {id:17,cat:'Ledger',text:'Post depreciation entries',owner:'Meena',status:'done'},
+  {id:18,cat:'Ledger',text:'Accrue prepaid and deferred items',owner:'Meena',status:'progress'},
+  {id:19,cat:'Ledger',text:'Review inter-company entries',owner:'Priya',status:'blocked'},
+  {id:20,cat:'Ledger',text:'Lock period in Tally/ERP',owner:'Meena',status:'pending'},
+];
+const recon = [
+  {a:'HDFC Current A/c',sys:'18,42,310',book:'18,42,310',var:0,note:'Reconciled'},
+  {a:'ICICI OD Account',sys:'6,80,000',book:'6,75,500',var:-4500,note:'Cheque in transit'},
+  {a:'Accounts Receivable',sys:'42,18,900',book:'41,95,200',var:-23700,note:'Invoice timing diff'},
+  {a:'Accounts Payable',sys:'19,33,450',book:'19,33,450',var:0,note:'Reconciled'},
+  {a:'Payroll payable',sys:'8,24,000',book:'8,24,000',var:0,note:'Reconciled'},
+  {a:'TDS payable',sys:'1,18,500',book:'1,22,000',var:3500,note:'Under investigation'},
+];
+const issues = [
+  {type:'open',label:'Open',desc:'Vendor SOA from Infra Supplies Pvt Ltd not received — AP reconciliation blocked',meta:'Owner: Rajan · Raised: 28 May · Escalate to CFO if unresolved by 3 Jun'},
+  {type:'open',label:'Open',desc:'Inter-company entry mismatch of ₹23,700 between HQ and subsidiary — pending sign-off from both controllers',meta:'Owner: Priya · Raised: 30 May · Impacts AR and Ledger close'},
+  {type:'watch',label:'Watch',desc:'TDS payable variance of ₹3,500 — verifying challan against computation sheet',meta:'Owner: Meena · Raised: 31 May · Expected resolution: 2 Jun'},
+  {type:'resolved',label:'Resolved',desc:'ICICI OD gap of ₹4,500 confirmed as cheque in transit — no corrective action required',meta:'Owner: Meena · Resolved: 1 Jun'},
+];
+
+let cat = 'AR', filter = 'all';
+
+function badgeHTML(s){
+  const m = {done:'b-done',progress:'b-progress',blocked:'b-blocked',pending:'b-pending'};
+  const l = {done:'Done',progress:'In progress',blocked:'Blocked',pending:'Pending'};
+  return `<span class="badge ${m[s]}">${l[s]}</span>`;
+}
+function renderMetrics(){
+  const done = tasks.filter(t=>t.status==='done').length;
+  const blocked = tasks.filter(t=>t.status==='blocked').length;
+  const pct = Math.round(done/tasks.length*100);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-val">${pct}%</div><div class="metric-lbl">Close progress</div><div class="metric-bar"><div class="metric-fill" style="width:${pct}%"></div></div></div>
+    <div class="metric"><div class="metric-val">${done}/${tasks.length}</div><div class="metric-lbl">Tasks completed</div></div>
+    <div class="metric"><div class="metric-val" style="color:${blocked>0?'#c0392b':'inherit'}">${blocked}</div><div class="metric-lbl">Blocked items</div></div>
+    <div class="metric"><div class="metric-val" style="color:#c0822b">2d</div><div class="metric-lbl">Days to deadline</div></div>`;
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = CATS.map(c=>`<button class="tab${c===cat?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function renderTasks(){
+  let list = tasks.filter(t=>t.cat===cat);
+  if(filter==='pending') list=list.filter(t=>t.status!=='done');
+  if(filter==='blocked') list=list.filter(t=>t.status==='blocked');
+  document.getElementById('tasks').innerHTML = list.map(t=>`
+    <div class="task-row">
+      <div class="check${t.status==='done'?' done':''}" onclick="toggle(${t.id})" role="checkbox" aria-checked="${t.status==='done'}" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')toggle(${t.id})"></div>
+      <span class="task-text${t.status==='done'?' done':''}">${t.text}</span>
+      <span class="task-owner">${t.owner}</span>
+      ${badgeHTML(t.status)}
+    </div>`).join('') || '<div style="padding:12px 0;font-size:13px;color:var(--text-3)">No tasks match this filter.</div>';
+}
+function renderRecon(){
+  const unresolved = recon.filter(r=>r.var!==0).length;
+  document.getElementById('recon-summary').textContent = `${recon.length - unresolved}/${recon.length} reconciled`;
+  document.getElementById('recon').innerHTML = recon.map(r=>{
+    const vc = r.var===0?'var-ok':Math.abs(r.var)>10000?'var-bad':'var-warn';
+    const vs = r.var===0?'—':(r.var>0?'+':'')+'₹'+Math.abs(r.var).toLocaleString('en-IN');
+    const st = r.var===0?'<span class="badge b-done">Reconciled</span>':'<span class="badge b-progress">Open</span>';
+    return `<tr><td>${r.a}</td><td class="var-num">₹${r.sys}</td><td class="var-num">₹${r.book}</td><td class="${vc}">${vs}</td><td>${st}</td></tr>`;
+  }).join('');
+}
+function renderIssues(){
+  const open = issues.filter(i=>i.type==='open').length;
+  document.getElementById('issue-count').textContent = `${open} open · ${issues.length} total`;
+  const m = {open:'ib-open',watch:'ib-watch',resolved:'ib-resolved'};
+  document.getElementById('issues').innerHTML = issues.map(i=>`
+    <div class="issue-row">
+      <span class="issue-badge ${m[i.type]}">${i.label}</span>
+      <div class="issue-body"><div class="issue-desc">${i.desc}</div><div class="issue-meta">${i.meta}</div></div>
+    </div>`).join('');
+}
+function setCat(c){cat=c;renderTabs();renderTasks();}
+function setFilter(f){
+  filter=f;
+  ['all','pending','blocked'].forEach(x=>{
+    const el=document.getElementById('f-'+x);
+    el.style.background=f===x?'var(--green-bg)':'';
+    el.style.borderColor=f===x?'#b6e4d4':'';
+    el.style.color=f===x?'var(--green-text)':'';
+  });
+  renderTasks();
+}
+function toggle(id){
+  const t=tasks.find(x=>x.id===id);
+  if(t){t.status=t.status==='done'?'pending':'done';renderTasks();renderMetrics();}
+}
+renderMetrics();renderTabs();renderTasks();renderRecon();renderIssues();
+</script>
+</body>
+</html>
